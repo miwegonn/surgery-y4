@@ -74,8 +74,8 @@ catsel.innerHTML = CATS.map(c => `<option value="${c.id}">${c.icon} ${SY4.esc(c.
 side.onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(a.dataset.c); };
 catsel.onchange = () => show(catsel.value);
 
-function show(id){
-  cur = id; SY4.store.set('sumCat', id); qbox.value = '';
+function show(id, keepQ){
+  cur = id; SY4.store.set('sumCat', id); if (!keepQ) qbox.value = '';
   history.replaceState(null, '', '?cat=' + id);
   side.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.c === id));
   catsel.value = id;
@@ -107,7 +107,7 @@ function show(id){
 // search across all categories
 qbox.addEventListener('input', () => {
   const s = qbox.value.trim().toLowerCase();
-  if (s.length < 2) { show(cur); return; }
+  if (s.length < 2) { show(cur, true); return; }
   const hits = [];
   CATS.forEach(c => (SUMMARY[c.id] || []).forEach((t, i) => { if ((t.title + ' ' + t.html.replace(/<[^>]+>/g, ' ')).toLowerCase().includes(s)) hits.push([c, t, i]); }));
   LESSONS.forEach(l => { if (l.html.replace(/<[^>]+>/g, ' ').toLowerCase().includes(s)) hits.push([SY4.cat(l.cat), {title: l.title, html: l.html, lesson: true}]); });
