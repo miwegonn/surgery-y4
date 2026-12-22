@@ -9,6 +9,25 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/gate.js"></script>
+<style>
+.sbar{display:flex;height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:7px}
+.sbar i{display:block;height:100%}
+.sbar .ok{background:var(--ok)} .sbar .bad{background:var(--bad)}
+.sbar.big{height:14px;margin-top:10px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-3);margin-top:6px}
+.lgd b{font-weight:600} .lgd .g{color:var(--ok)} .lgd .r{color:var(--bad)}
+.overall{padding:14px 16px;margin-bottom:12px}
+.overall .nums{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.overall .pct{font-size:26px;font-weight:700}
+.catcard2{padding:12px 14px;display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.catcard2 .ic{font-size:22px;line-height:1.2}
+.catcard2 a.t{text-decoration:none;color:var(--ink)} .catcard2 a.t b{display:block;font-size:15px}
+.catcard2 small{color:var(--ink-3);font-size:12.5px;line-height:1.4;display:block}
+.catcard2 a.go{display:block;text-decoration:none;color:inherit;margin-top:2px;border-radius:8px}
+.catcard2 a.go:hover .sbar{outline:2px solid var(--accent);outline-offset:1px}
+.weak{display:inline-block;font-size:11.5px;font-weight:600;color:var(--bad);background:var(--bad-soft);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.sortrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -26,8 +45,10 @@
     <a class="card feature" href="crt-abdominal-mass.html"><span class="ic">🩺</span><h2>CRT</h2><p>เคส CRT จากชีทจริง ไล่ทีละตอน พร้อมคำตอบ เหตุผล การบ้าน และผังตัดสินใจ</p><span class="stat">Abdominal mass · Acute abdomen · GI bleeding · Gut obstruction</span></a>
   </div>
 
-  <h2 style="margin-top:28px">หมวด</h2>
-  <p class="muted" style="margin-top:-6px">แถบสีแสดงความคืบหน้าการทำข้อสอบในหมวดนั้น (เก็บในเบราว์เซอร์นี้)</p>
+  <h2 style="margin-top:28px">หมวด · ผลข้อสอบเก่า</h2>
+  <p class="muted" style="margin-top:-6px">แถบสี: <span style="color:var(--ok)">เขียว = ถูก</span> · <span style="color:var(--bad)">แดง = ผิด</span> · เทา = ยังไม่ทำ (เก็บในเบราว์เซอร์นี้) · กดที่แถบเพื่อทำข้อสอบหมวดนั้น <span id="demoNote"></span></p>
+  <div class="card overall" id="overall"></div>
+  <div class="sortrow"><button class="pill on" data-s="cat">เรียงตามหมวด</button><button class="pill" data-s="weak">อ่อนสุดก่อน</button><button class="pill" data-s="left">เหลือมากสุดก่อน</button></div>
   <div class="catgrid" id="cats"></div>
 </main>
 <footer>ข้อสอบเก่าเป็นข้อสอบที่รุ่นพี่จำมา (recall) และเฉลยในไฟล์เป็นของรุ่นพี่ — ข้อที่เว็บนี้เห็นต่างจะมีป้ายเตือนพร้อมเหตุผล ใช้ประกอบการอ่าน ไม่ใช่เฉลยทางการ</footer>
@@ -47,12 +68,36 @@ document.getElementById('st-sum').textContent = `${CATS.length} หมวด · 
 document.getElementById('st-fl').textContent = `${FLOWS.length} ผัง · ${FLOWS.reduce((a, f) => a + f.steps.reduce((b, s) => b + s.nodes.length, 0), 0)} กล่อง`;
 document.getElementById('st-fc').textContent = `${FLASH.length} flashcards · ${QUIZ.length} quiz`;
 document.getElementById('st-ex').textContent = `${EXAM.length} MCQ · ${MEQ.length} MEQ cases · ทำแล้ว ${Object.keys(done).length} ข้อ`;
-document.getElementById('cats').innerHTML = CATS.map(c => {
-  const qs = EXAM.filter(q => q.cat === c.id); const d = qs.filter(q => done[q.id]).length;
-  const pct = qs.length ? Math.round(d / qs.length * 100) : 0;
-  return `<a class="card catcard" href="summary.html?cat=${c.id}"><span class="ic">${c.icon}</span><span style="flex:1;min-width:0"><b>${SY4.esc(c.name)}</b><small>${SY4.esc(c.desc)}</small>` +
-    (qs.length ? `<div class="bar"><i style="width:${pct}%"></i></div><small>${d}/${qs.length} ข้อ</small>` : '') + `</span></a>`;
-}).join('');
+const demo = new URLSearchParams(location.search).has('demo');
+let res = done;
+if (demo) { // ข้อมูลตัวอย่างเพื่อดูหน้าตา (ไม่บันทึก)
+  res = {}; let x = 7;
+  const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+  CATS.forEach((c, ci) => { const qs = EXAM.filter(q => q.cat === c.id); const pDone = [0.9,0.6,0.35,0.8,0.5,0.95,0.2,0.7,0,0.45,0.65,0.3,0.55,0.1,0.75][ci % 15]; const pOk = [0.8,0.55,0.7,0.62,0.9,0.75,0.5,0.68,0.6,0.85,0.4,0.7,0.78,0.6,0.66][ci % 15];
+    qs.forEach(q => { if (rnd() < pDone) res[q.id] = {c: rnd() < pOk}; }); });
+  document.getElementById('demoNote').textContent = '· ตอนนี้แสดงข้อมูลตัวอย่าง';
+}
+const stat = qs => { let ok = 0, bad = 0; qs.forEach(q => { const r = res[q.id]; if (r) (r.c ? ok++ : bad++); }); return {ok, bad, n: qs.length, left: qs.length - ok - bad}; };
+const bar = (s, big) => `<div class="sbar${big ? ' big' : ''}" role="img" aria-label="ถูก ${s.ok} ผิด ${s.bad} ยังไม่ทำ ${s.left} จาก ${s.n} ข้อ"><i class="ok" style="width:${s.n ? s.ok / s.n * 100 : 0}%"></i><i class="bad" style="width:${s.n ? s.bad / s.n * 100 : 0}%"></i></div>`;
+const pctOk = s => (s.ok + s.bad) ? Math.round(s.ok / (s.ok + s.bad) * 100) : null;
+const all = stat(EXAM.filter(q => CATS.some(c => c.id === q.cat)));
+const ap = pctOk(all);
+document.getElementById('overall').innerHTML = `<div class="nums"><span class="pct">${ap === null ? '—' : ap + '%'}</span><span class="muted">ตอบถูกจากข้อที่ทำแล้ว</span><span>ทำแล้ว <b>${all.ok + all.bad}</b> / ${all.n} ข้อ</span></div>` + bar(all, true) +
+  `<div class="lgd"><span class="g">■ ถูก <b>${all.ok}</b></span><span class="r">■ ผิด <b>${all.bad}</b></span><span>■ ยังไม่ทำ <b>${all.left}</b></span></div>`;
+const rows = CATS.map((c, i) => ({c, i, s: stat(EXAM.filter(q => q.cat === c.id))}));
+function render(mode){
+  let r = rows.slice();
+  if (mode === 'weak') r.sort((a, b) => (pctOk(a.s) ?? 101) - (pctOk(b.s) ?? 101) || a.i - b.i);
+  if (mode === 'left') r.sort((a, b) => b.s.left - a.s.left || a.i - b.i);
+  document.getElementById('cats').innerHTML = r.map(({c, s}) => {
+    const p = pctOk(s), d = s.ok + s.bad;
+    const weak = d >= 5 && p !== null && p < 60 ? '<span class="weak">ควรทวน</span>' : '';
+    const info = !s.n ? '' : `<a class="go" href="exam.html?cat=${c.id}" title="ทำข้อสอบหมวดนี้">${bar(s)}<small><span style="color:var(--ok)">✓ ${s.ok}</span> · <span style="color:var(--bad)">✗ ${s.bad}</span> · เหลือ ${s.left} / ${s.n} ข้อ${p === null ? '' : ` · ถูก ${p}%`}${weak}</small></a>`;
+    return `<div class="card catcard2"><span class="ic">${c.icon}</span><span style="flex:1;min-width:0"><a class="t" href="summary.html?cat=${c.id}"><b>${SY4.esc(c.name)}</b><small>${SY4.esc(c.desc)}</small></a>${info || '<small>ไม่มี MCQ ในหมวดนี้</small>'}</span></div>`;
+  }).join('');
+}
+document.querySelectorAll('.sortrow .pill').forEach(b => b.onclick = () => { document.querySelectorAll('.sortrow .pill').forEach(x => x.classList.toggle('on', x === b)); render(b.dataset.s); });
+render('cat');
 </script>
 </body>
 </html>
