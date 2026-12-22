@@ -83,7 +83,7 @@ function show(id, keepQ){
   content.innerHTML = `
     <div class="card sec">
       <div class="sec-head"><h2 style="margin:0">${c.icon} ${SY4.esc(c.name)}</h2>
-        <div class="row"><a class="btn" href="flashcards.html?cat=${id}">🃏 Flashcard</a><a class="btn primary" href="exam.html?cat=${id}">📝 ข้อสอบหมวดนี้</a></div></div>
+        <div class="row"><a class="btn" href="flashcards.html?cat=${id}">🃏 Flashcard</a><a class="btn primary" href="exam.html?cat=${id}&src=all">📝 ข้อสอบหมวดนี้</a></div></div>
       <p class="muted" style="margin:6px 0 4px">${SY4.esc(c.desc)}</p>
       ${FLOWS.some(f => f.cat === id) ? `<div class="flowchips">🧭 ผังตัดสินใจในหมวดนี้: ${FLOWS.filter(f => f.cat === id).map(f => `<a href="#" data-goto="${f.ti}">${SY4.esc(f.title.split(':')[0])}</a>`).join('')}</div>` : ''}
       <div class="toolbar"><label><input type="checkbox" id="hymode" ${hyMode ? 'checked' : ''}> ⚡ โหมดเตรียมสอบ (เหลือเฉพาะ 🔥 จุดหลอก กล่องเตือน 🧠 วิธีจำ 🎯 คำถามที่โดนซอย และ ⭐ ที่อาจารย์ย้ำว่าออกสอบ)</label>
