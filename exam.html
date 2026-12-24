@@ -12,19 +12,16 @@
 <body>
 <main class="wrap">
   <h1>ข้อสอบเก่า</h1>
-  <p class="lead">MCQ ไฟล์แดง 240 ข้อ (2 ชุด), Claude 120 ข้อ (แยกแท็บ) และ MEQ 6 case · ทุกข้อมีแนวทางการคิดและคำอธิบาย</p>
-  <div class="tabs" style="flex-wrap:wrap"><button class="pill on" data-m="red">📕 ไฟล์แดง <span class="n">240</span></button><button class="pill" data-m="yellow">🤖 Claude <span class="n">120</span></button><button class="pill" data-m="meq">🧾 MEQ <span class="n">6</span></button></div>
-  <div class="card hidden" id="ylHead" style="padding:12px 16px;margin-bottom:10px"></div>
+  <p class="lead" id="lead"></p>
+  <div class="tabs" style="flex-wrap:wrap"><button class="pill on" data-m="mcq">📝 MCQ <span class="n" id="nMcq"></span></button><button class="pill" data-m="meq">🧾 MEQ <span class="n" id="nMeq"></span></button></div>
 
   <section id="mcqView">
     <div class="topicbar hidden" id="topicBar"></div>
     <div class="card filters">
-      <div class="row"><label for="src" id="srcLbl">ชุดข้อสอบ</label>
-        <select id="src"><option value="red">ไฟล์แดงทั้ง 2 ชุด</option><option value="red1">ไฟล์แดง ชุดที่ 1</option><option value="red2">ไฟล์แดง ชุดที่ 2</option><option value="all">รวมทุกไฟล์ (แดง + เหลือง)</option></select>
+      <div class="row">
         <label><input type="checkbox" id="shuf"> สลับลำดับ</label>
         <label><input type="checkbox" id="onlyWrong"> เฉพาะข้อที่เคยผิด</label>
         <label><input type="checkbox" id="onlyNew"> เฉพาะข้อที่ยังไม่ทำ</label>
-        <label><input type="checkbox" id="onlyDiff"> เฉพาะข้อที่เฉลยในไฟล์ไม่ตรง</label>
       </div>
       <div class="chips" id="cats"></div>
     </div>
@@ -36,12 +33,12 @@
   </section>
 
   <section id="meqView" class="hidden">
-    <p class="muted">MEQ สอบจริงเปิดทีละหน้า ย้อนกลับไม่ได้ — ลองเขียนคำตอบในกล่องก่อน แล้วกด "ดูแนวคำตอบ" แนวคำตอบเรียบเรียงจากเฉลยรุ่นพี่และหลักการรักษาปัจจุบัน</p>
+    <p class="muted">MEQ สอบจริงเปิดทีละหน้า ย้อนกลับไม่ได้ — ลองเขียนคำตอบในกล่องก่อน แล้วกด "ดูแนวคำตอบ" แนวคำตอบเรียบเรียงตามหลักการรักษาปัจจุบัน</p>
     <div class="chips" id="meqList" style="margin-bottom:10px"></div>
     <div id="meqBox"></div>
   </section>
 </main>
-<footer>ข้อสอบเป็น recall ของรุ่นพี่ · "เฉลยในไฟล์" = ไฮไลต์ในไฟล์เฉลยรุ่นพี่ (ไฟล์แดง edit / Claude) · ข้อที่มีป้ายสีส้ม = เว็บนี้ตอบต่างจากเฉลยในไฟล์ พร้อมเหตุผล</footer>
+<footer>ข้อสอบเก่ารวมทุกปี ตัดข้อซ้ำแล้ว จัดตามหมวด · ข้อที่รุ่นพี่จำมาไม่ครบได้เติมโจทย์/ตัวเลือกให้สมบูรณ์ · เฉลยและคำอธิบายเรียบเรียงตามหลักการรักษาปัจจุบัน</footer>
 <script src="assets/common.js"></script>
 <script src="data/cats.js"></script>
 <script src="data/exam.js"></script>
@@ -49,15 +46,14 @@
 <script src="data/topics.js"></script>
 <script>
 SY4.header('exam');
-const SRC = {red1:'ไฟล์แดง ชุด 1', red2:'ไฟล์แดง ชุด 2', m51:'Claude'};
+const $ = id => document.getElementById(id);
 const res = SY4.store.get('exam', {});
 const P = SY4.qs();
 let cat = P.get('cat') || 'all', list = [], idx = 0;
-let mode = P.get('m') === 'yellow' ? 'yellow' : 'red';   // red = ไฟล์แดง, yellow = Claude
-const srcOk = q => mode === 'yellow' ? q.src === 'm51' : ({red: q.src !== 'm51', all: true}[$('src').value] ?? q.src === $('src').value);
-const $ = id => document.getElementById(id);
 let topicIds = null;
 if (P.get('tp') && TOPICS.t[P.get('tp')]) { topicIds = new Set(TOPICS.t[P.get('tp')]); cat = 'all'; }
+$('lead').textContent = `MCQ ${EXAM.length} ข้อ (รวมทุกปี ตัดข้อซ้ำแล้ว แยกตามหมวด) และ MEQ ${MEQ.length} case · ทุกข้อมีแนวทางการคิดและคำอธิบาย`;
+$('nMcq').textContent = EXAM.length; $('nMeq').textContent = MEQ.length;
 function renderTopicBar(){
   const tb = $('topicBar');
   if (!topicIds) { tb.classList.add('hidden'); return; }
@@ -65,49 +61,26 @@ function renderTopicBar(){
   tb.innerHTML = `<span>📌 ข้อสอบเรื่อง <b>${SY4.esc(P.get('tt') || '')}</b> · ${topicIds.size} ข้อ</span><span style="flex:1"></span><a class="btn sm" href="javascript:history.back()">← กลับไปสรุป</a><button class="btn sm" id="clearTopic">ดูข้อสอบทั้งหมด</button>`;
   $('clearTopic').onclick = () => { topicIds = null; history.replaceState(null, '', location.pathname); renderTopicBar(); renderCats(); build(); };
 }
-
 function renderCats(){
-  const base = EXAM.filter(q => (topicIds ? true : srcOk(q)) && (!topicIds || topicIds.has(q.id)));
+  const base = EXAM.filter(q => !topicIds || topicIds.has(q.id));
   const cs = [{id:'all', name:'ทุกหมวด', icon:'✦'}].concat(CATS.filter(c => base.some(q => q.cat === c.id)));
   $('cats').innerHTML = cs.map(c => `<button class="pill ${c.id === cat ? 'on' : ''}" data-c="${c.id}">${c.icon} ${SY4.esc(c.name)} <span class="n">${c.id === 'all' ? base.length : base.filter(q => q.cat === c.id).length}</span></button>`).join('');
 }
 function build(keepPos){
   const cid = keepPos && list[idx] ? list[idx].id : null;
-  list = EXAM.filter(q => (topicIds ? true : srcOk(q)) && (cat === 'all' || q.cat === cat) && (!topicIds || topicIds.has(q.id)));
+  list = EXAM.filter(q => (cat === 'all' || q.cat === cat) && (!topicIds || topicIds.has(q.id)));
   if ($('onlyWrong').checked) list = list.filter(q => res[q.id] && !res[q.id].c);
   if ($('onlyNew').checked) list = list.filter(q => !res[q.id]);
-  if ($('onlyDiff').checked) list = list.filter(q => q.key !== q.ans);
   if ($('shuf').checked) list = SY4.shuffle(list);
   idx = cid ? Math.max(0, list.findIndex(q => q.id === cid)) : 0;
-  if (mode === 'yellow') SY4.store.set('examFilterY', {cat}); else SY4.store.set('examFilterR', {src: $('src').value, cat});
-  renderCats(); show(); ylHead();
-}
-function ylHead(){
-  const h = $('ylHead');
-  if (mode !== 'yellow' || topicIds) { h.classList.add('hidden'); return; }
-  const all = EXAM.filter(q => q.src === 'm51'); let ok = 0, bad = 0; all.forEach(q => { const r = res[q.id]; if (r) (r.c ? ok++ : bad++); });
-  const n = all.length, pct = (ok + bad) ? Math.round(ok / (ok + bad) * 100) : null;
-  h.classList.remove('hidden');
-  h.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline"><b style="font-size:17px">🤖 Claude · ${n} ข้อ</b><span>ทำแล้ว <b>${ok + bad}</b>/${n}</span><span>${pct === null ? '' : `ถูก <b>${pct}%</b>`}</span></div>
-    <div style="display:flex;height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px"><i style="width:${ok / n * 100}%;background:var(--ok)"></i><i style="width:${bad / n * 100}%;background:var(--bad)"></i></div>
-    <small class="muted">เรียงตามเลขข้อ 1–${n} เหมือนข้อสอบจริง · เฉลยตาม Claude (ถ้าเว็บเห็นต่างจะมีป้ายเตือน)</small>`;
-}
-function setMode(m){
-  mode = m;
-  document.querySelectorAll('.tabs .pill').forEach(x => x.classList.toggle('on', x.dataset.m === m));
-  $('mcqView').classList.toggle('hidden', m === 'meq'); $('meqView').classList.toggle('hidden', m !== 'meq');
-  $('ylHead').classList.add('hidden');
-  if (m === 'meq') return;
-  $('src').classList.toggle('hidden', m === 'yellow'); $('srcLbl').classList.toggle('hidden', m === 'yellow');
-  const f = m === 'yellow' ? SY4.store.get('examFilterY', null) : SY4.store.get('examFilterR', null);
-  if (!topicIds) { cat = (f && f.cat) || 'all'; if (m === 'red' && f && f.src && [...$('src').options].some(o => o.value === f.src)) $('src').value = f.src; }
-  build();
+  if (!topicIds) SY4.store.set('examFilter2', {cat});
+  renderCats(); show();
 }
 function stats(){
   const d = list.filter(q => res[q.id]), c = d.filter(q => res[q.id].c);
   $('sc').textContent = `${c.length}/${d.length}`;
   $('scp').textContent = `ถูก ${d.length ? Math.round(c.length / d.length * 100) : 0}% · ทำแล้ว ${d.length} จาก ${list.length} ข้อ`;
-  $('jump').innerHTML = list.map((q, i) => `<button class="${i === idx ? 'cur' : ''} ${res[q.id] ? (res[q.id].c ? 'c' : 'w') : ''}" data-i="${i}" title="${SRC[q.src]} ข้อ ${q.n}">${i + 1}</button>`).join('');
+  $('jump').innerHTML = list.map((q, i) => `<button class="${i === idx ? 'cur' : ''} ${res[q.id] ? (res[q.id].c ? 'c' : 'w') : ''}" data-i="${i}">${i + 1}</button>`).join('');
 }
 function show(){
   stats();
@@ -115,7 +88,7 @@ function show(){
   if (!list.length){ w.innerHTML = '<div class="card qcard">ไม่มีข้อที่ตรงกับตัวกรอง</div>'; return; }
   const q = list[idx], c = SY4.cat(q.cat), r = res[q.id];
   w.innerHTML = `<div class="card qcard">
-    <div class="qmeta"><span class="tag src">${SRC[q.src]} · ข้อ ${q.n}</span><span class="tag">${c.icon} ${SY4.esc(c.name)}</span><span class="muted" style="font-size:13px">ข้อที่ ${idx + 1}/${list.length}</span></div>
+    <div class="qmeta"><span class="tag">${c.icon} ${SY4.esc(c.name)}</span><span class="muted" style="font-size:13px">ข้อที่ ${idx + 1}/${list.length}</span></div>
     <div class="stem">${SY4.esc(q.stem)}</div>
     ${q.imgs.length ? `<div class="qimgs">${q.imgs.map(s => `<img src="${s}" alt="ภาพประกอบโจทย์" loading="lazy">`).join('')}</div>` : ''}
     <div class="opts">${q.opts.map(o => `<button class="opt" data-k="${o[0]}"><span class="k">${o[0]}</span><span>${SY4.esc(o[1])}</span></button>`).join('')}</div>
@@ -130,17 +103,14 @@ function reveal(q, k){
   document.querySelectorAll('#qwrap .opt').forEach(x => {
     x.disabled = true;
     if (x.dataset.k === q.ans) x.classList.add('correct'); else if (x.dataset.k === k) x.classList.add('wrong');
-    if (q.key && q.key !== q.ans && x.dataset.k === q.key) x.classList.add('filekey');
   });
-  const diff = q.key && q.key !== q.ans;
   $('exp').innerHTML = `<div class="explain">
     <div class="verdict ${ok ? 'ok' : 'bad'}">${ok ? 'ถูกต้อง ✓' : 'ยังไม่ใช่ — คำตอบคือ ' + q.ans}</div>
-    ${diff ? `<p class="keynote">⚠ เฉลยในไฟล์รุ่นพี่ = <b>${q.key}</b> (กรอบเส้นประ) แต่เว็บนี้ตอบ <b>${q.ans}</b> ตามเหตุผลด้านล่าง</p>` : ''}
     <h4>แนวทางการคิด</h4><p class="think">${SY4.esc(q.t)}</p>
     <h4>คำอธิบาย</h4><p>${SY4.esc(q.e)}</p></div>`;
 }
 $('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; build(); };
-['src', 'shuf', 'onlyWrong', 'onlyNew', 'onlyDiff'].forEach(id => $(id).onchange = () => build());
+['shuf', 'onlyWrong', 'onlyNew'].forEach(id => $(id).onchange = () => build());
 $('next').onclick = () => { if (idx < list.length - 1){ idx++; show(); window.scrollTo({top: 0, behavior: 'smooth'}); } };
 $('prev').onclick = () => { if (idx > 0){ idx--; show(); window.scrollTo({top: 0, behavior: 'smooth'}); } };
 $('toggleJump').onclick = () => $('jumpBox').classList.toggle('hidden');
@@ -151,16 +121,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click();
   const k = e.key.toUpperCase(); const b = document.querySelector(`#qwrap .opt[data-k="${k}"]:not(:disabled)`); if (b) b.click();
 });
-if (P.get('src') && [...$('src').options].some(o => o.value === P.get('src'))) $('src').value = P.get('src');
-const f0 = mode === 'yellow' ? SY4.store.get('examFilterY', null) : SY4.store.get('examFilterR', null);
-if (f0 && !P.get('cat') && !topicIds){ cat = f0.cat || 'all'; if (mode === 'red' && f0.src && [...$('src').options].some(o => o.value === f0.src)) $('src').value = f0.src; }
-if (topicIds) $('src').value = 'all';
-$('src').classList.toggle('hidden', mode === 'yellow'); $('srcLbl').classList.toggle('hidden', mode === 'yellow');
-document.querySelectorAll('.tabs .pill').forEach(x => x.classList.toggle('on', x.dataset.m === mode));
+const f0 = SY4.store.get('examFilter2', null);
+if (f0 && !P.get('cat') && !topicIds && (f0.cat === 'all' || CATS.some(c => c.id === f0.cat))) cat = f0.cat;
+function setMode(m){
+  document.querySelectorAll('.tabs .pill').forEach(x => x.classList.toggle('on', x.dataset.m === m));
+  $('mcqView').classList.toggle('hidden', m !== 'mcq'); $('meqView').classList.toggle('hidden', m !== 'meq');
+}
+document.querySelectorAll('.tabs .pill').forEach(b => b.onclick = () => setMode(b.dataset.m));
+if (P.get('m') === 'meq') setMode('meq');
 renderTopicBar(); build();
 
 // ---- MEQ ----
-document.querySelectorAll('.tabs .pill').forEach(b => b.onclick = () => setMode(b.dataset.m));
 let mi = 0;
 $('meqList').innerHTML = MEQ.map((m, i) => `<button class="pill ${i === 0 ? 'on' : ''}" data-i="${i}">${SY4.cat(m.cat).icon} ${SY4.esc(m.title.replace('MEQ ', '').replace(/\s*\(.*\)/, ''))}</button>`).join('');
 $('meqList').onclick = e => { const b = e.target.closest('button'); if (!b) return; mi = +b.dataset.i; $('meqList').querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b)); meqShow(); };

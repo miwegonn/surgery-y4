@@ -51,7 +51,7 @@
   <div class="sortrow"><button class="pill on" data-s="cat">เรียงตามหมวด</button><button class="pill" data-s="weak">อ่อนสุดก่อน</button><button class="pill" data-s="left">เหลือมากสุดก่อน</button></div>
   <div class="catgrid" id="cats"></div>
 </main>
-<footer>ข้อสอบเก่าเป็นข้อสอบที่รุ่นพี่จำมา (recall) และเฉลยในไฟล์เป็นของรุ่นพี่ — ข้อที่เว็บนี้เห็นต่างจะมีป้ายเตือนพร้อมเหตุผล ใช้ประกอบการอ่าน ไม่ใช่เฉลยทางการ</footer>
+<footer>ข้อสอบเก่าเป็นข้อสอบที่รุ่นพี่จำมา (recall) รวมทุกปีและตัดข้อซ้ำแล้ว — เฉลยและคำอธิบายเรียบเรียงตามหลักการรักษาปัจจุบัน ใช้ประกอบการอ่าน ไม่ใช่เฉลยทางการ</footer>
 <script src="assets/common.js"></script>
 <script src="data/cats.js"></script>
 <script src="data/summary.js"></script>
@@ -92,7 +92,7 @@ function render(mode){
   document.getElementById('cats').innerHTML = r.map(({c, s}) => {
     const p = pctOk(s), d = s.ok + s.bad;
     const weak = d >= 5 && p !== null && p < 60 ? '<span class="weak">ควรทวน</span>' : '';
-    const info = !s.n ? '' : `<a class="go" href="exam.html?cat=${c.id}&src=all" title="ทำข้อสอบหมวดนี้">${bar(s)}<small><span style="color:var(--ok)">✓ ${s.ok}</span> · <span style="color:var(--bad)">✗ ${s.bad}</span> · เหลือ ${s.left} / ${s.n} ข้อ${p === null ? '' : ` · ถูก ${p}%`}${weak}</small></a>`;
+    const info = !s.n ? '' : `<a class="go" href="exam.html?cat=${c.id}" title="ทำข้อสอบหมวดนี้">${bar(s)}<small><span style="color:var(--ok)">✓ ${s.ok}</span> · <span style="color:var(--bad)">✗ ${s.bad}</span> · เหลือ ${s.left} / ${s.n} ข้อ${p === null ? '' : ` · ถูก ${p}%`}${weak}</small></a>`;
     return `<div class="card catcard2"><span class="ic">${c.icon}</span><span style="flex:1;min-width:0"><a class="t" href="summary.html?cat=${c.id}"><b>${SY4.esc(c.name)}</b><small>${SY4.esc(c.desc)}</small></a>${info || '<small>ไม่มี MCQ ในหมวดนี้</small>'}</span></div>`;
   }).join('');
 }
