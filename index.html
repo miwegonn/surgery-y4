@@ -60,6 +60,8 @@
 <script src="data/flows.js"></script>
 <script src="data/exam.js"></script>
 <script src="data/meq.js"></script>
+<script src="data/kf.js"></script>
+<script src="data/osce.js"></script>
 <script>
 SY4.header('home');
 const done = SY4.store.get('exam', {});
@@ -67,7 +69,7 @@ const topics = Object.values(SUMMARY).reduce((a, t) => a + t.length, 0);
 document.getElementById('st-sum').textContent = `${CATS.length} หมวด · ${topics} หัวข้อ · บทเรียนละเอียด 20 วัน`;
 document.getElementById('st-fl').textContent = `${FLOWS.length} ผัง · ${FLOWS.reduce((a, f) => a + f.steps.reduce((b, s) => b + s.nodes.length, 0), 0)} กล่อง`;
 document.getElementById('st-fc').textContent = `${FLASH.length} flashcards · ${QUIZ.length} quiz`;
-document.getElementById('st-ex').textContent = `${EXAM.length} MCQ · ${MEQ.length} MEQ cases · ทำแล้ว ${Object.keys(done).length} ข้อ`;
+document.getElementById('st-ex').textContent = `${EXAM.length} MCQ · ${MEQ.length} MEQ · ${KF.length} KF · ${OSCE.length} OSCE · ทำแล้ว ${Object.keys(done).length} ข้อ`;
 const demo = new URLSearchParams(location.search).has('demo');
 let res = done;
 if (demo) { // ข้อมูลตัวอย่างเพื่อดูหน้าตา (ไม่บันทึก)
