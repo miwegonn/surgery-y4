@@ -12,8 +12,8 @@
 <body>
 <main class="wrap">
   <h1>ข้อสอบเก่า</h1>
-  <p class="lead">MCQ ไฟล์แดง 240 ข้อ (2 ชุด), ไฟล์เหลือง 120 ข้อ (แยกแท็บ) และ MEQ 6 case · ทุกข้อมีแนวทางการคิดและคำอธิบาย</p>
-  <div class="tabs" style="flex-wrap:wrap"><button class="pill on" data-m="red">📕 ไฟล์แดง <span class="n">240</span></button><button class="pill" data-m="yellow">📒 ไฟล์เหลือง <span class="n">120</span></button><button class="pill" data-m="meq">🧾 MEQ <span class="n">6</span></button></div>
+  <p class="lead">MCQ ไฟล์แดง 240 ข้อ (2 ชุด), Claude 120 ข้อ (แยกแท็บ) และ MEQ 6 case · ทุกข้อมีแนวทางการคิดและคำอธิบาย</p>
+  <div class="tabs" style="flex-wrap:wrap"><button class="pill on" data-m="red">📕 ไฟล์แดง <span class="n">240</span></button><button class="pill" data-m="yellow">🤖 Claude <span class="n">120</span></button><button class="pill" data-m="meq">🧾 MEQ <span class="n">6</span></button></div>
   <div class="card hidden" id="ylHead" style="padding:12px 16px;margin-bottom:10px"></div>
 
   <section id="mcqView">
@@ -41,7 +41,7 @@
     <div id="meqBox"></div>
   </section>
 </main>
-<footer>ข้อสอบเป็น recall ของรุ่นพี่ · "เฉลยในไฟล์" = ไฮไลต์ในไฟล์เฉลยรุ่นพี่ (ไฟล์แดง edit / ไฟล์เหลือง) · ข้อที่มีป้ายสีส้ม = เว็บนี้ตอบต่างจากเฉลยในไฟล์ พร้อมเหตุผล</footer>
+<footer>ข้อสอบเป็น recall ของรุ่นพี่ · "เฉลยในไฟล์" = ไฮไลต์ในไฟล์เฉลยรุ่นพี่ (ไฟล์แดง edit / Claude) · ข้อที่มีป้ายสีส้ม = เว็บนี้ตอบต่างจากเฉลยในไฟล์ พร้อมเหตุผล</footer>
 <script src="assets/common.js"></script>
 <script src="data/cats.js"></script>
 <script src="data/exam.js"></script>
@@ -49,11 +49,11 @@
 <script src="data/topics.js"></script>
 <script>
 SY4.header('exam');
-const SRC = {red1:'ไฟล์แดง ชุด 1', red2:'ไฟล์แดง ชุด 2', m51:'ไฟล์เหลือง'};
+const SRC = {red1:'ไฟล์แดง ชุด 1', red2:'ไฟล์แดง ชุด 2', m51:'Claude'};
 const res = SY4.store.get('exam', {});
 const P = SY4.qs();
 let cat = P.get('cat') || 'all', list = [], idx = 0;
-let mode = P.get('m') === 'yellow' ? 'yellow' : 'red';   // red = ไฟล์แดง, yellow = ไฟล์เหลือง
+let mode = P.get('m') === 'yellow' ? 'yellow' : 'red';   // red = ไฟล์แดง, yellow = Claude
 const srcOk = q => mode === 'yellow' ? q.src === 'm51' : ({red: q.src !== 'm51', all: true}[$('src').value] ?? q.src === $('src').value);
 const $ = id => document.getElementById(id);
 let topicIds = null;
@@ -88,9 +88,9 @@ function ylHead(){
   const all = EXAM.filter(q => q.src === 'm51'); let ok = 0, bad = 0; all.forEach(q => { const r = res[q.id]; if (r) (r.c ? ok++ : bad++); });
   const n = all.length, pct = (ok + bad) ? Math.round(ok / (ok + bad) * 100) : null;
   h.classList.remove('hidden');
-  h.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline"><b style="font-size:17px">📒 ไฟล์เหลือง · ${n} ข้อ</b><span>ทำแล้ว <b>${ok + bad}</b>/${n}</span><span>${pct === null ? '' : `ถูก <b>${pct}%</b>`}</span></div>
+  h.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline"><b style="font-size:17px">🤖 Claude · ${n} ข้อ</b><span>ทำแล้ว <b>${ok + bad}</b>/${n}</span><span>${pct === null ? '' : `ถูก <b>${pct}%</b>`}</span></div>
     <div style="display:flex;height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px"><i style="width:${ok / n * 100}%;background:var(--ok)"></i><i style="width:${bad / n * 100}%;background:var(--bad)"></i></div>
-    <small class="muted">เรียงตามเลขข้อ 1–${n} เหมือนข้อสอบจริง · เฉลยตามไฟล์เหลือง (ถ้าเว็บเห็นต่างจะมีป้ายเตือน)</small>`;
+    <small class="muted">เรียงตามเลขข้อ 1–${n} เหมือนข้อสอบจริง · เฉลยตาม Claude (ถ้าเว็บเห็นต่างจะมีป้ายเตือน)</small>`;
 }
 function setMode(m){
   mode = m;
