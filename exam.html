@@ -135,7 +135,7 @@ renderTopicBar(); build();
 
 // ---- MEQ / KF / OSCE ----
 const CV = {
-  meq: {d: MEQ, note: 'MEQ สอบจริงเปิดทีละหน้า ย้อนกลับไม่ได้ — ลองเขียนคำตอบในกล่องก่อน แล้วกด "ดูแนวคำตอบ" แนวคำตอบเรียบเรียงตามหลักการรักษาปัจจุบัน', btn: 'ดูแนวคำตอบ'},
+  meq: {d: MEQ, note: 'MEQ สอบจริงเปิดทีละหน้า ย้อนกลับไม่ได้ — ลองอ่านทีละตอนแล้วเขียนคำตอบในกล่องก่อน แล้วกด "ดูแนวคำตอบ" (หรือเปิด/ปิดเฉลยทั้งหมดได้ที่หัว case) แนวคำตอบเรียบเรียงตามหลักการรักษาปัจจุบัน', btn: 'ดูแนวคำตอบ'},
   kf: {d: KF, note: 'KF (key feature) — โจทย์สั้น ถามเป็นข้อย่อย ข้อสอบออกซ้ำแนวเดิมเกือบทุกปี ลองตอบก่อนแล้วกด "ดูแนวคำตอบ"', btn: 'ดูแนวคำตอบ'},
   osce: {d: OSCE, note: 'OSCE สถานีละ 5 นาที — อ่านโจทย์ ลองพูด/ทำตามลำดับในใจก่อน แล้วกด "ดู checklist" (ทุกสถานี: ล้างมือ แนะนำตัว ถามชื่อผู้ป่วย อธิบายและขออนุญาต)', btn: 'ดู checklist'}
 };
@@ -149,17 +149,16 @@ function cvSet(m){
 }
 $('meqList').onclick = e => { const b = e.target.closest('button'); if (!b) return; mi = +b.dataset.i; $('meqList').querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b)); meqShow(); };
 function meqShow(){
-  const c = CV[cvm], m = c.d[mi]; let shown = 1;
-  const render = () => {
-    $('meqBox').innerHTML = `<div class="card qcard" style="margin-top:0"><h2 style="margin:0">${SY4.esc(m.title)}</h2><p class="muted" style="margin:4px 0 0">${SY4.esc(m.seen)}</p></div>` +
-      m.steps.slice(0, shown).map((s, si) => `<div class="card meq-step"><div class="meq-info">${s.info.map(p => `<p>${SY4.esc(p)}</p>`).join('')}</div>` +
-        s.qs.map((qq, qi) => `<div class="meq-q">${SY4.esc(qq.q)}</div>${cvm === 'osce' ? '' : '<textarea placeholder="เขียนคำตอบของคุณ (ไม่บันทึก)"></textarea>'}
-          <button class="btn" data-a="${si}-${qi}" style="margin-top:6px">${c.btn}</button><div class="meq-a hidden" id="a${si}-${qi}">${SY4.esc(qq.a)}</div>`).join('') + `</div>`).join('') +
-      (shown < m.steps.length ? `<button class="btn primary" id="meqNext">หน้าถัดไป (เปิดข้อมูลเพิ่ม) →</button>` : `<p class="muted">${cvm === 'osce' ? 'จบสถานี' : 'จบ case'}</p>`);
-    $('meqBox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { $('a' + b.dataset.a).classList.toggle('hidden'); });
-    const n = $('meqNext'); if (n) n.onclick = () => { shown++; render(); };
-  };
-  render();
+  const c = CV[cvm], m = c.d[mi], multi = m.steps.length > 1;
+  $('meqBox').innerHTML = `<div class="card qcard" style="margin-top:0"><h2 style="margin:0">${SY4.esc(m.title)}</h2><p class="muted" style="margin:4px 0 0">${SY4.esc(m.seen)}</p>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="aOpen">เปิดเฉลยทั้งหมด</button><button class="btn sm" id="aClose">ปิดเฉลยทั้งหมด</button></div></div>` +
+    m.steps.map((s, si) => `<div class="card meq-step">${multi ? `<div class="meq-part">ตอนที่ ${si + 1}</div>` : ''}<div class="meq-info">${s.info.map(p => `<p>${SY4.esc(p)}</p>`).join('')}</div>` +
+      s.qs.map((qq, qi) => `<div class="meq-q">${SY4.esc(qq.q)}</div>${cvm === 'osce' ? '' : '<textarea placeholder="เขียนคำตอบของคุณ (ไม่บันทึก)"></textarea>'}
+        <button class="btn" data-a="${si}-${qi}" style="margin-top:6px">${c.btn}</button><div class="meq-a hidden" id="a${si}-${qi}">${SY4.esc(qq.a)}</div>`).join('') + `</div>`).join('') +
+    `<p class="muted">${cvm === 'osce' ? 'จบสถานี' : 'จบ case'}</p>`;
+  $('meqBox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { $('a' + b.dataset.a).classList.toggle('hidden'); });
+  const all = h => $('meqBox').querySelectorAll('.meq-a').forEach(x => x.classList.toggle('hidden', h));
+  $('aOpen').onclick = () => all(false); $('aClose').onclick = () => all(true);
 }
 if (['meq','kf','osce'].includes(P.get('m'))) setMode(P.get('m'));
 </script>

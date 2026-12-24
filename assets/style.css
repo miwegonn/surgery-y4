@@ -159,6 +159,7 @@ mark{background:#fde68a;color:#111;border-radius:3px}
 
 /* MEQ */
 .meq-step{padding:16px 18px;margin:10px 0}
+.meq-part{display:inline-block;font-weight:700;font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 12px;margin-bottom:8px}
 .meq-info{background:var(--surface-2);border-radius:10px;padding:10px 14px;margin-bottom:10px}
 .meq-info p{margin:2px 0}
 .meq-q{margin:12px 0 6px;font-weight:600}
